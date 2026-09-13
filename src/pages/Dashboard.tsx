@@ -9,6 +9,7 @@ import {
   PlusIcon,
   SearchIcon,
   ShieldIcon,
+  TrashIcon,
   UploadIcon,
   ZapIcon,
 } from '../components/ui/Icons'
@@ -24,7 +25,7 @@ const moveCards = [
 ]
 
 export function Dashboard() {
-  const { records, createResume } = useResumeList()
+  const { records, createResume, deleteResume } = useResumeList()
   const navigate = useNavigate()
 
   const handleCreate = () => {
@@ -80,25 +81,42 @@ export function Dashboard() {
           </div>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {records.map((r) => (
-              <button
+              <div
                 key={r.id}
-                type="button"
-                onClick={() => navigate(`/builder/${r.id}`)}
-                className="rounded-2xl border border-neutral-200 bg-white p-4 text-left transition hover:border-brand-400 hover:shadow-md"
+                className="group relative rounded-2xl border border-neutral-200 bg-white p-4 transition hover:border-brand-400 hover:shadow-md"
               >
-                <div className="aspect-[3/4] rounded-lg bg-brand-50 p-3">
-                  <div className="h-2 w-2/3 rounded bg-brand-300" />
-                  <div className="mt-2 space-y-1">
-                    {Array.from({ length: 6 }).map((_, i) => (
-                      <div key={i} className="h-1 rounded bg-brand-200" style={{ width: `${85 - i * 6}%` }} />
-                    ))}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    if (window.confirm(`Delete "${r.name}"? This can't be undone.`)) {
+                      deleteResume(r.id)
+                    }
+                  }}
+                  className="absolute right-3 top-3 z-10 rounded-full bg-white/90 p-1.5 text-neutral-400 opacity-0 shadow-sm transition hover:text-red-500 group-hover:opacity-100"
+                  aria-label={`Delete ${r.name}`}
+                >
+                  <TrashIcon className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/builder/${r.id}`)}
+                  className="w-full text-left"
+                >
+                  <div className="aspect-[3/4] rounded-lg bg-brand-50 p-3">
+                    <div className="h-2 w-2/3 rounded bg-brand-300" />
+                    <div className="mt-2 space-y-1">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="h-1 rounded bg-brand-200" style={{ width: `${85 - i * 6}%` }} />
+                      ))}
+                    </div>
                   </div>
-                </div>
-                <h3 className="mt-3 truncate font-bold text-black">{r.name}</h3>
-                <p className="text-xs text-neutral-500">
-                  Updated {new Date(r.updatedAt).toLocaleDateString()}
-                </p>
-              </button>
+                  <h3 className="mt-3 truncate font-bold text-black">{r.name}</h3>
+                  <p className="text-xs text-neutral-500">
+                    Updated {new Date(r.updatedAt).toLocaleDateString()}
+                  </p>
+                </button>
+              </div>
             ))}
             <button
               type="button"
