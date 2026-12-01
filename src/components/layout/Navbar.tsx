@@ -29,10 +29,10 @@ export function Navbar() {
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <Button variant="ghost" size="md" to="/dashboard">
+          <Button variant="ghost" size="md" to="/login">
             Log in
           </Button>
-          <Button variant="primary" size="md" to="/builder">
+          <Button variant="primary" size="md" to="/login">
             Build my resume
           </Button>
         </div>
@@ -53,7 +53,7 @@ export function Navbar() {
                 {l.label}
               </Link>
             ))}
-            <Button variant="primary" size="md" to="/builder" className="w-full">
+            <Button variant="primary" size="md" to="/login" className="w-full">
               Build my resume
             </Button>
           </div>

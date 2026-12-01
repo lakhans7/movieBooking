@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
+import { TemplateThumbnail } from '../components/builder/TemplateThumbnail'
 import { resumeTemplates, templateCategories } from '../data/templates'
+import { getStoredUser } from '../store/authStore'
 import { useResumeList } from '../store/resumeStore'
 
 export function Templates() {
@@ -12,8 +14,12 @@ export function Templates() {
   const filtered =
     active === 'All' ? resumeTemplates : resumeTemplates.filter((t) => t.category === active)
 
-  const handleUse = (templateId: string, templateName: string) => {
-    const id = createResume(templateName, templateId)
+  const handleUse = async (templateId: string, templateName: string) => {
+    if (!getStoredUser()) {
+      navigate('/login')
+      return
+    }
+    const id = await createResume(templateName, templateId)
     navigate(`/builder/${id}`)
   }
 
@@ -51,18 +57,7 @@ export function Templates() {
             className="overflow-hidden rounded-2xl border-2 border-black bg-white shadow-[5px_5px_0_0_#000]"
           >
             <div className="aspect-[3/4] p-4" style={{ background: `${t.accent}14` }}>
-              <div className="h-full w-full rounded-lg bg-white p-4 shadow-sm">
-                <div className="h-3 w-2/3 rounded" style={{ background: t.accent }} />
-                <div className="mt-3 space-y-1.5">
-                  {Array.from({ length: 10 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="h-1.5 rounded bg-neutral-200"
-                      style={{ width: `${92 - i * 5}%` }}
-                    />
-                  ))}
-                </div>
-              </div>
+              <TemplateThumbnail template={t} />
             </div>
             <div className="flex items-center justify-between p-4">
               <div>

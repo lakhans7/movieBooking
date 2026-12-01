@@ -24,7 +24,7 @@ export const pricingPlans: PricingPlan[] = [
     price: '$7.95',
     credits: '2 premium credits / month',
     badge: 'Most popular',
-    toolkit: 'Job Tailor · Resume Generator · Resume Audit · Assistant',
+    toolkit: 'Job Matcher · Resume Generator · Resume Audit · Assistant',
     features: [
       '8 premium resume templates',
       '2 translations / month',
@@ -36,7 +36,7 @@ export const pricingPlans: PricingPlan[] = [
     price: '$14.95',
     credits: '5 premium credits / month',
     badge: 'Best value',
-    toolkit: 'Job Tailor · Resume Generator · Resume Audit · Assistant',
+    toolkit: 'Job Matcher · Resume Generator · Resume Audit · Assistant',
     features: [
       'Access to all premium resume templates',
       '5 translations / month',
@@ -47,7 +47,7 @@ export const pricingPlans: PricingPlan[] = [
     name: 'Premium',
     price: '$24.95',
     credits: '10 premium credits / month',
-    toolkit: 'Job Tailor · Resume Generator · Resume Audit · Assistant',
+    toolkit: 'Job Matcher · Resume Generator · Resume Audit · Assistant',
     features: [
       'Access to all premium resume templates',
       '10 translations / month',
@@ -58,7 +58,7 @@ export const pricingPlans: PricingPlan[] = [
     name: 'Ultimate',
     price: '$37.95',
     credits: '15 premium credits / month',
-    toolkit: 'Job Tailor · Resume Generator · Resume Audit · Assistant',
+    toolkit: 'Job Matcher · Resume Generator · Resume Audit · Assistant',
     features: [
       'Access to all premium resume templates',
       '15 translations / month',
@@ -70,7 +70,7 @@ export const pricingPlans: PricingPlan[] = [
 export const comparisonRows: { label: string; values: (string | boolean)[] }[] = [
   { label: 'Premium credits / month', values: ['0', '2', '5', '10', '15'] },
   { label: 'Resume templates', values: ['3 ATS', '8 premium', 'All premium', 'All premium', 'All premium'] },
-  { label: 'Resume Job Tailor', values: [false, true, true, true, true] },
+  { label: 'Resume Job Matcher', values: [false, true, true, true, true] },
   { label: 'Smart Resume Generator', values: [false, true, true, true, true] },
   { label: 'Complete Resume Audit', values: [false, true, true, true, true] },
   { label: 'Resume Assistant', values: [false, true, true, true, true] },
@@ -97,7 +97,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'How do Premium Credits work',
-    a: 'Premium Credits are used for AI-powered tools like Resume Generator, Resume Audit, and Job Tailor. Each plan renews a set number of credits every month.',
+    a: 'Premium Credits are used for AI-powered tools like Resume Generator, Resume Audit, and Job Matcher. Each plan renews a set number of credits every month.',
   },
   {
     q: 'Is ResumeBlue suitable for ATS resumes',
@@ -113,15 +113,15 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'Does the ResumeBlue subscription renew automatically',
-    a: 'Yes, subscriptions renew monthly until cancelled. You can cancel anytime from your account settings.',
+    a: "ResumeBlue is in early access — plan changes take effect instantly, but real recurring billing isn't live yet. See our Terms of Service for the current status.",
   },
   {
     q: 'Can I cancel my ResumeBlue subscription',
-    a: 'Yes, you can cancel anytime in your account settings with no cancellation fees.',
+    a: 'You can switch plans any time from the Pricing page. No card is charged during early access, so there is nothing to cancel yet.',
   },
   {
     q: 'Are there hidden fees when using ResumeBlue',
-    a: 'No, the price you see on the pricing page is exactly what you pay each billing cycle.',
+    a: 'No. During early access, choosing a plan changes your account features immediately with no charge at all.',
   },
   {
     q: 'Can I create multiple resumes with ResumeBlue',
@@ -145,6 +145,6 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'Why choose ResumeBlue instead of other resume builders',
-    a: 'ResumeBlue combines ATS-proof templates, recruiter-reviewed structure, and AI tools like Job Tailor and Resume Audit in one guided workflow.',
+    a: 'ResumeBlue combines ATS-proof templates, recruiter-reviewed structure, and AI tools like Job Matcher and Resume Audit in one guided workflow.',
   },
 ]

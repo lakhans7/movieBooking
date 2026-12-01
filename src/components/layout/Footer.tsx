@@ -14,16 +14,16 @@ const columns = [
   {
     title: 'Company',
     links: [
-      { label: 'Blog', to: '/' },
-      { label: 'Careers', to: '/' },
-      { label: 'Contact', to: '/' },
+      { label: 'Blog', to: '/blog' },
+      { label: 'Careers', to: '/careers' },
+      { label: 'Contact', to: '/contact' },
     ],
   },
   {
     title: 'Legal',
     links: [
-      { label: 'Privacy Policy', to: '/' },
-      { label: 'Terms of Service', to: '/' },
+      { label: 'Privacy Policy', to: '/privacy' },
+      { label: 'Terms of Service', to: '/terms' },
     ],
   },
 ]

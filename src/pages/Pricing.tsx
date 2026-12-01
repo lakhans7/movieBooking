@@ -1,12 +1,39 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Accordion } from '../components/ui/Accordion'
 import { Button } from '../components/ui/Button'
 import { CheckIcon, ZapIcon } from '../components/ui/Icons'
 import { Pill } from '../components/ui/Pill'
 import { comparisonRows, faqs, pricingPlans } from '../data/pricing'
+import { upgradePlan } from '../lib/billing'
+import { getStoredUser, refreshUser } from '../store/authStore'
 
 const paymentMethods = ['Amex', 'PayPal', 'Apple Pay', 'Google Pay', 'Mastercard', 'Visa', 'Discover']
 
 export function Pricing() {
+  const navigate = useNavigate()
+  const [pendingPlan, setPendingPlan] = useState('')
+  const [confirmedPlan, setConfirmedPlan] = useState('')
+  const [error, setError] = useState('')
+
+  const handleChoosePlan = async (planName: string) => {
+    setError('')
+    if (!getStoredUser()) {
+      navigate(`/signup?plan=${planName.toLowerCase()}`)
+      return
+    }
+    setPendingPlan(planName)
+    try {
+      await upgradePlan(planName.toLowerCase())
+      await refreshUser()
+      setConfirmedPlan(planName)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update your plan right now.')
+    } finally {
+      setPendingPlan('')
+    }
+  }
+
   return (
     <div className="mx-auto max-w-6xl px-6 py-16">
       <div className="text-center">
@@ -58,13 +85,34 @@ export function Pricing() {
                   </li>
                 ))}
               </ul>
-              <Button variant={plan.badge ? 'primary' : 'dark'} className="mt-6 w-full" to="/builder">
-                Choose plan
+              <Button
+                variant={plan.badge ? 'primary' : 'dark'}
+                className="mt-6 w-full"
+                onClick={() => void handleChoosePlan(plan.name)}
+                disabled={pendingPlan === plan.name}
+              >
+                {pendingPlan === plan.name
+                  ? 'Updating…'
+                  : confirmedPlan === plan.name
+                    ? 'Plan active ✓'
+                    : 'Choose plan'}
               </Button>
             </div>
           </div>
         ))}
       </div>
+      {error && (
+        <p className="mx-auto mt-4 max-w-md rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-center text-sm text-red-700">
+          {error}
+        </p>
+      )}
+      <p className="mx-auto mt-4 max-w-2xl text-center text-xs text-neutral-500">
+        Early access: choosing a plan updates your account instantly with no charge — see our{' '}
+        <Link to="/terms" className="underline">
+          Terms of Service
+        </Link>{' '}
+        for details on billing status.
+      </p>
 
       <div className="mt-24">
         <p className="text-center text-xs font-bold uppercase tracking-wide text-brand-500">

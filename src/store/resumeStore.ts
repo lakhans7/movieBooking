@@ -1,101 +1,108 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ResumeData, ResumeRecord } from '../types/resume'
 import { createBlankResumeData } from '../types/resume'
-
-const STORAGE_KEY = 'resumeblue:resumes'
-
-function loadAll(): ResumeRecord[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    return JSON.parse(raw) as ResumeRecord[]
-  } catch {
-    return []
-  }
-}
-
-function saveAll(records: ResumeRecord[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(records))
-}
+import { apiFetch } from '../lib/api'
 
 function makeId() {
   return Math.random().toString(36).slice(2, 10)
 }
 
-export function useResumeList() {
-  const [records, setRecords] = useState<ResumeRecord[]>(() => loadAll())
-
-  const refresh = useCallback(() => setRecords(loadAll()), [])
-
-  const createResume = useCallback((name: string, template = 'classic') => {
-    const record: ResumeRecord = {
-      id: makeId(),
-      name,
-      template,
-      updatedAt: new Date().toISOString(),
-      data: createBlankResumeData(),
-    }
-    const next = [record, ...loadAll()]
-    saveAll(next)
-    setRecords(next)
-    return record.id
-  }, [])
-
-  const deleteResume = useCallback((id: string) => {
-    const next = loadAll().filter((r) => r.id !== id)
-    saveAll(next)
-    setRecords(next)
-  }, [])
-
-  return { records, refresh, createResume, deleteResume }
+export function makeEntryId() {
+  return makeId()
 }
 
-export function useResume(id: string | undefined) {
-  const [record, setRecord] = useState<ResumeRecord | null>(() => {
-    if (!id) return null
-    return loadAll().find((r) => r.id === id) ?? null
-  })
+export function useResumeList() {
+  const [records, setRecords] = useState<ResumeRecord[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const refresh = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const result = await apiFetch<{ resumes: ResumeRecord[] }>('/resumes')
+      setRecords(result.resumes)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load your resumes.')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
-    if (!id) return
-    setRecord(loadAll().find((r) => r.id === id) ?? null)
+    void refresh()
+  }, [refresh])
+
+  const createResume = useCallback(async (name: string, template = 'classic', initialData?: ResumeData) => {
+    const result = await apiFetch<{ resume: ResumeRecord }>('/resumes', {
+      method: 'POST',
+      body: JSON.stringify({ name, template, data: initialData ?? createBlankResumeData() }),
+    })
+    setRecords((prev) => [result.resume, ...prev])
+    return result.resume.id
+  }, [])
+
+  const deleteResume = useCallback(async (id: string) => {
+    await apiFetch(`/resumes/${id}`, { method: 'DELETE' })
+    setRecords((prev) => prev.filter((r) => r.id !== id))
+  }, [])
+
+  return { records, loading, error, refresh, createResume, deleteResume }
+}
+
+const SAVE_DEBOUNCE_MS = 600
+
+export function useResume(id: string | undefined) {
+  const [record, setRecord] = useState<ResumeRecord | null>(null)
+  const [loading, setLoading] = useState(true)
+  const saveTimer = useRef<number | undefined>(undefined)
+
+  useEffect(() => {
+    if (!id) {
+      setRecord(null)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    apiFetch<{ resume: ResumeRecord }>(`/resumes/${id}`)
+      .then((result) => setRecord(result.resume))
+      .catch(() => setRecord(null))
+      .finally(() => setLoading(false))
   }, [id])
+
+  const persist = useCallback((next: ResumeRecord) => {
+    window.clearTimeout(saveTimer.current)
+    saveTimer.current = window.setTimeout(() => {
+      void apiFetch(`/resumes/${next.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ name: next.name, template: next.template, data: next.data }),
+      })
+    }, SAVE_DEBOUNCE_MS)
+  }, [])
 
   const update = useCallback(
     (updater: (data: ResumeData) => ResumeData) => {
       setRecord((prev) => {
         if (!prev) return prev
-        const nextRecord: ResumeRecord = {
-          ...prev,
-          data: updater(prev.data),
-          updatedAt: new Date().toISOString(),
-        }
-        const all = loadAll()
-        const idx = all.findIndex((r) => r.id === nextRecord.id)
-        if (idx >= 0) all[idx] = nextRecord
-        else all.unshift(nextRecord)
-        saveAll(all)
-        return nextRecord
+        const next: ResumeRecord = { ...prev, data: updater(prev.data), updatedAt: new Date().toISOString() }
+        persist(next)
+        return next
       })
     },
-    [],
+    [persist],
   )
 
-  const rename = useCallback((name: string) => {
-    setRecord((prev) => {
-      if (!prev) return prev
-      const nextRecord = { ...prev, name }
-      const all = loadAll()
-      const idx = all.findIndex((r) => r.id === nextRecord.id)
-      if (idx >= 0) all[idx] = nextRecord
-      saveAll(all)
-      return nextRecord
-    })
-  }, [])
+  const rename = useCallback(
+    (name: string) => {
+      setRecord((prev) => {
+        if (!prev) return prev
+        const next = { ...prev, name }
+        persist(next)
+        return next
+      })
+    },
+    [persist],
+  )
 
-  return { record, update, rename }
-}
-
-export function makeEntryId() {
-  return makeId()
+  return { record, loading, update, rename }
 }
